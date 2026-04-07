@@ -5,12 +5,14 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.util.Log;
 
 import androidx.annotation.Nullable;
 
 import java.util.ArrayList;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
+    private static final String TAG = "DatabaseHelper";
     public DatabaseHelper(@Nullable Context context) {
         super(context, "task_database", null, 1);
     }
@@ -31,7 +33,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL("drop table if exists Task");
         db.execSQL("drop table if exists Priority");
     }
-
+//==========================================
     public void insertTask(String name, String due_date, String priority) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues contentValues = new ContentValues();
@@ -40,38 +42,39 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         contentValues.put("priority", priority);
 
         db.insert("Task", null, contentValues);
-
     }
-
+//================================================
     public ArrayList<String> getAllPriorites() {
 
         ArrayList<String> list = new ArrayList<>();
-
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = db.rawQuery("SELECT name FROM Priority", null);
-
         if (cursor.moveToFirst()) {
             do {
                 list.add(cursor.getString(0));
             } while (cursor.moveToNext());
         }
-
         cursor.close();
         return list;
     }
+    //=================================================
 
-    public void updateData(String id, String name, String due_date, String priority){
+    public void editTask(String id, String name){
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues contentValue = new ContentValues();
         contentValue.put("name",name);
-        contentValue.put("due_date",due_date);
-        contentValue.put("priority",priority);
 
         db.update("Task",contentValue,"id=?", new String[]{id});
     }
-
-    public void deleteData(String id){
+//===========================================================
+    public void deleteTask(String id){
         SQLiteDatabase db = this.getWritableDatabase();
         db.execSQL("DELETE FROM Task WHERE id = " +id);
+    }
+//============================================================
+    public Cursor getAllTasks() {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("select * from Task", null);
+        return cursor;
     }
 }

@@ -36,10 +36,8 @@ public class AddTaskDialog extends DialogFragment {
         AutoCompleteTextView etPriority = binding.etPriority;
         ArrayList<String> categoryList = dbHelper.getAllPriorites();
 
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                getContext(),
-                android.R.layout.simple_dropdown_item_1line,
-                categoryList
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(),
+                android.R.layout.simple_dropdown_item_1line, categoryList
         );
 
         etPriority.setAdapter(adapter);
@@ -49,15 +47,11 @@ public class AddTaskDialog extends DialogFragment {
         });
 
         updateUI();
-        View view = LayoutInflater.from(getContext())
-                .inflate(R.layout.dialog_add_task, null);
-
-        return new AlertDialog.Builder(getContext())
-                .setView(binding.getRoot())
-                .create();
+        View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_add_task, null);
+        return new AlertDialog.Builder(getContext()).setView(binding.getRoot()).create();
     }
 
-    public void updateUI(){
+    public void updateUI() {
         binding.btnSave.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -74,11 +68,14 @@ public class AddTaskDialog extends DialogFragment {
         });
     }
 
-    public void InsertData(){
+    public void InsertData() {
         String name = binding.etTaskName.getText().toString();
         String date = binding.etDueDate.getText().toString();
         String priority = binding.etPriority.getText().toString();
         dbHelper.insertTask(name, date, priority);
+        if (getActivity() instanceof MainActivity) {
+            ((MainActivity) getActivity()).loadData();
+        }
         Toast.makeText(getContext(), "Added!", Toast.LENGTH_SHORT).show();
         dismiss();
     }
